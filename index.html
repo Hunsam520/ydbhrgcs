@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>你的「已读不回」人格图鉴</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%}
+  body{
+    margin:0;overflow:hidden;color:#191919;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Helvetica Neue",Arial,sans-serif;
+    background:#eef1f3;
+  }
+  .stage{
+    height:100vh;height:100dvh;display:flex;align-items:center;justify-content:center;
+    background:
+      radial-gradient(900px 520px at 16% -6%, #d9f5e5 0%, rgba(217,245,229,0) 62%),
+      radial-gradient(760px 520px at 92% 104%, #e2e9ff 0%, rgba(226,233,255,0) 58%),
+      #f4f6f7;
+  }
+  /* ---------- 手机外壳 ---------- */
+  .phone{
+    position:relative;width:100%;max-width:430px;height:100vh;height:100dvh;max-height:920px;
+    display:flex;flex-direction:column;background:#ededed;overflow:hidden;
+  }
+  @media (min-width:481px){
+    .phone{height:min(920px,calc(100dvh - 36px));border-radius:32px;box-shadow:0 30px 70px -28px rgba(15,45,30,.45),0 0 0 1px rgba(0,0,0,.05)}
+  }
+  .statusbar{
+    flex:0 0 auto;height:42px;padding:0 24px 0 26px;display:flex;align-items:center;justify-content:space-between;
+    font-size:12.5px;font-weight:600;color:#1b1b1b;letter-spacing:.2px;
+  }
+  .sb-right{display:flex;align-items:center;gap:5px;font-size:10.5px;color:#3a3a3a}
+  .sb-right .bars{letter-spacing:-2px}
+  .nav{
+    flex:0 0 auto;height:50px;display:grid;grid-template-columns:46px 1fr 46px;align-items:center;
+    background:#ededed;border-bottom:.5px solid #d9d9d9;
+  }
+  .nav-back{font-size:26px;line-height:1;color:#1b1b1b;text-align:center;padding-bottom:3px;font-weight:300}
+  .nav-center{text-align:center;line-height:1.2;overflow:hidden}
+  .nav-name{font-size:15.5px;font-weight:600;color:#111;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .nav-sub{font-size:10.5px;color:#8b8b8b;margin-top:1px;height:13px;transition:color .2s}
+  .nav-more{text-align:center;font-size:15px;letter-spacing:1px;color:#1b1b1b;font-weight:700}
+  .progress{flex:0 0 auto;height:2px;background:rgba(0,0,0,.04)}
+  .progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,#07c160,#48d98a);transition:width .45s cubic-bezier(.2,.8,.2,1)}
+  /* ---------- 聊天区 ---------- */
+  .chat{
+    flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
+    padding:14px 12px 6px;display:flex;flex-direction:column;gap:11px;scroll-behavior:smooth;
+    background:#ededed;
+  }
+  .chat::-webkit-scrollbar{width:0}
+  .chat-time{align-self:center;font-size:10.5px;color:#a3a3a3;margin:2px 0 4px;letter-spacing:.5px}
+  .sys{
+    align-self:center;max-width:86%;text-align:center;font-size:11px;color:#8d8d8d;
+    background:rgba(0,0,0,.045);padding:4px 10px;border-radius:6px;line-height:1.5;
+    animation:fadeUp .3s both;
+  }
+  .row{display:flex;gap:9px;align-items:flex-start;animation:fadeUp .32s cubic-bezier(.2,.8,.2,1) both}
+  .row.out{justify-content:flex-end}
+  .avatar{
+    flex:0 0 auto;width:36px;height:36px;border-radius:7px;display:grid;place-items:center;font-size:19px;
+    background:linear-gradient(140deg,#f3fff8,#dff6e8);box-shadow:0 2px 6px -3px rgba(0,0,0,.25);
+  }
+  .bubble{
+    position:relative;max-width:76%;padding:9px 12px;border-radius:8px;background:#fff;
+    font-size:14.5px;line-height:1.58;color:#1a1a1a;word-break:break-word;
+    box-shadow:0 1px 1px rgba(0,0,0,.035);
+  }
+  .bubble b{font-weight:600;color:#0a9c4d}
+  .row.in .bubble::before{
+    content:"";position:absolute;left:-4px;top:13px;width:9px;height:9px;background:#fff;
+    transform:rotate(45deg);border-radius:1px;
+  }
+  .outwrap{display:flex;flex-direction:column;align-items:flex-end;gap:3px;max-width:80%}
+  .bubble.me{background:#95ec69;box-shadow:0 1px 1px rgba(0,0,0,.05)}
+  .row.out .bubble::after{
+    content:"";position:absolute;right:-4px;top:13px;width:9px;height:9px;background:#95ec69;
+    transform:rotate(45deg);border-radius:1px;
+  }
+  .meta{font-size:10px;color:#a6a6a6;padding-right:2px}
+  .typing{display:flex;align-items:center;gap:4px;padding:13px 14px}
+  .typing i{width:6px;height:6px;border-radius:50%;background:#bcbcbc;animation:blink 1.15s infinite ease-in-out}
+  .typing i:nth-child(2){animation-delay:.18s}
+  .typing i:nth-child(3){animation-delay:.36s}
+  @keyframes blink{0%,60%,100%{opacity:.28;transform:translateY(0)}30%{opacity:1;transform:translateY(-2px)}}
+  @keyframes fadeUp{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+  /* ---------- 快捷回复 + 输入条 ---------- */
+  .replybar{
+    flex:0 0 auto;background:#f7f7f7;border-top:.5px solid #e1e1e1;
+    padding:9px 10px calc(9px + env(safe-area-inset-bottom));
+  }
+  .options{display:flex;flex-direction:column;gap:7px;margin-bottom:8px;max-height:44vh;overflow-y:auto}
+  .options:empty{margin:0}
+  .options::-webkit-scrollbar{width:0}
+  .opt{
+    width:100%;display:flex;gap:9px;align-items:flex-start;text-align:left;
+    padding:10px 12px;border-radius:12px;border:1px solid #e6e7e8;background:#fff;
+    font-family:inherit;font-size:14px;line-height:1.45;color:#232323;cursor:pointer;
+    transition:border-color .15s,background .15s,transform .12s;
+    animation:optIn .28s cubic-bezier(.2,.8,.2,1) both;
+  }
+  .opt:hover{border-color:#07c160;background:#f4fff9}
+  .opt:active{transform:scale(.985)}
+  .opt .k{
+    flex:0 0 auto;min-width:19px;text-align:center;font-size:10.5px;font-weight:800;color:#07a350;
+    background:#e7f9ef;border-radius:6px;padding:2px 5px;margin-top:1px;line-height:1.3;
+  }
+  .opt.used{opacity:.4;pointer-events:none;filter:grayscale(.3)}
+  @keyframes optIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+  .inputbar{display:flex;align-items:center;gap:8px}
+  .circle{
+    flex:0 0 auto;width:31px;height:31px;border-radius:50%;background:#fff;border:1px solid #e6e7e8;
+    display:grid;place-items:center;color:#7b7b7b;font-size:15px;
+  }
+  .circle.plus{font-size:17px}
+  .fake{
+    flex:1;height:35px;border-radius:6px;background:#fff;border:1px solid #e9e9e9;
+    display:flex;align-items:center;padding:0 11px;color:#bdbdbd;font-size:13.5px;
+  }
+  /* ---------- 结果页 ---------- */
+  .result{
+    position:fixed;inset:0;z-index:60;overflow-y:auto;-webkit-overflow-scrolling:touch;
+    background:linear-gradient(180deg,#f7f8f8,#eef1f2 42%,#f4f5f5);
+    opacity:0;pointer-events:none;transition:opacity .4s ease;
+  }
+  .result.show{opacity:1;pointer-events:auto}
+  .result::-webkit-scrollbar{width:0}
+  .result-inner{max-width:620px;margin:0 auto;padding:18px 16px 56px}
+  .result-head{display:flex;align-items:baseline;justify-content:space-between;padding:4px 6px 14px}
+  .rh-kicker{font-size:9.5px;letter-spacing:2.6px;color:#9aa3a6;font-weight:700}
+  .rh-title{font-size:12px;color:#9aa3a6;letter-spacing:1px}
+  .reveal{animation:rise .6s cubic-bezier(.2,.8,.2,1) both}
+  @keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+  /* hero */
+  .hero{
+    position:relative;overflow:hidden;border-radius:26px;padding:24px 22px 20px;color:#fff;
+    background:linear-gradient(135deg,var(--c1),var(--c2));
+    box-shadow:0 22px 44px -22px color-mix(in srgb,var(--c2) 75%,transparent),0 8px 18px -12px rgba(0,0,0,.3);
+  }
+  .hero::before{
+    content:"";position:absolute;width:300px;height:300px;border-radius:50%;top:-150px;right:-110px;
+    background:rgba(255,255,255,.13);
+  }
+  .hero::after{
+    content:"";position:absolute;width:180px;height:180px;border-radius:50%;bottom:-100px;left:-70px;
+    background:rgba(255,255,255,.09);
+  }
+  .hero-eyebrow{
+    display:inline-block;font-size:10.5px;letter-spacing:2px;font-weight:600;
+    background:rgba(255,255,255,.2);padding:4px 10px;border-radius:99px;backdrop-filter:blur(4px);
+  }
+  .hero-icon{position:absolute;top:18px;right:20px;font-size:44px;line-height:1;filter:drop-shadow(0 6px 10px rgba(0,0,0,.18))}
+  .hero-name{position:relative;margin:14px 0 2px;font-size:35px;font-weight:800;letter-spacing:1px;line-height:1.15}
+  .hero-alias{font-size:12.5px;opacity:.82;letter-spacing:.4px}
+  .hero-tag{position:relative;margin:12px 0 0;font-size:14.5px;line-height:1.62;opacity:.96;max-width:88%}
+  .hero-quote{
+    position:relative;margin-top:15px;font-size:14.5px;line-height:1.5;font-weight:500;
+    background:rgba(255,255,255,.17);border-radius:12px;padding:10px 13px;
+  }
+  .hero-stats{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:15px}
+  .hero-stats>div{background:rgba(255,255,255,.15);border-radius:12px;padding:9px 7px;text-align:center}
+  .hero-stats b{display:block;font-size:16px;font-weight:700;line-height:1.25}
+  .hero-stats b.sig{font-size:14px}
+  .hero-stats span{display:block;font-size:10px;opacity:.78;margin-top:3px;transform:scale(.96)}
+  .hero-sub{position:relative;margin-top:13px;font-size:11px;letter-spacing:.4px;opacity:.78}
+  /* 通用卡片 */
+  .section{
+    background:#fff;border-radius:20px;padding:18px 18px 16px;margin-top:13px;
+    box-shadow:0 10px 26px -20px rgba(20,40,30,.32),0 1px 0 rgba(0,0,0,.02);
+  }
+  .sec-title{display:flex;align-items:center;gap:8px;font-size:15.5px;font-weight:700;color:#16211b;margin-bottom:13px}
+  .sec-title .dot{width:8px;height:8px;border-radius:2.5px;background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent)}
+  .sec-desc{font-size:12px;color:#8b9498;line-height:1.6;margin:-4px 0 12px}
+  /* 五维 */
+  .bar-row{margin-bottom:12px}
+  .bar-row:last-child{margin-bottom:2px}
+  .bar-head{display:flex;justify-content:space-between;align-items:baseline;font-size:12.5px;color:#3d474c;margin-bottom:6px}
+  .bar-head b{font-size:12.5px;color:#1c2822;font-variant-numeric:tabular-nums}
+  .bar-track{height:8px;border-radius:99px;background:#eef1f0;overflow:hidden}
+  .bar-track i{display:block;height:100%;width:0;border-radius:99px;transition:width 1.05s cubic-bezier(.2,.8,.2,1)}
+  /* 症状 */
+  .trait-list{list-style:none;margin:0;padding:0}
+  .trait-list li{
+    position:relative;padding:8px 0 8px 20px;font-size:13.5px;line-height:1.6;color:#37423c;
+    border-bottom:1px dashed #eff1f0;
+  }
+  .trait-list li:last-child{border-bottom:0;padding-bottom:2px}
+  .trait-list li::before{
+    content:"";position:absolute;left:4px;top:16px;width:6px;height:6px;border-radius:50%;
+    background:var(--accent);opacity:.75;
+  }
+  /* 说明书 */
+  .manual-block{margin-bottom:15px}
+  .manual-block:last-child{margin-bottom:0}
+  .mh{font-size:13px;font-weight:700;color:#22302a;margin:0 0 8px;display:flex;align-items:center;gap:6px}
+  .mh::before{content:"";width:3px;height:12px;border-radius:2px;background:var(--accent)}
+  .mh.bad::before{background:#f0616f}
+  .mlist{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:7px}
+  .mlist li{position:relative;padding-left:21px;font-size:13px;line-height:1.62;color:#3c474c}
+  .mlist li::before{
+    content:"✓";position:absolute;left:0;top:0;font-size:11.5px;font-weight:800;color:#07a350;
+    background:#e9f9f0;border-radius:50%;width:15px;height:15px;display:grid;place-items:center;line-height:1;
+  }
+  .mlist.cross li::before{content:"✕";color:#e2424f;background:#fdedee;font-size:9px}
+  .time-box{
+    background:color-mix(in srgb,var(--accent) 7%,#fff);border:1px solid color-mix(in srgb,var(--accent) 18%,#fff);
+    border-radius:14px;padding:11px 13px;margin:2px 0 15px;
+  }
+  .time-box span{display:block;font-size:10.5px;letter-spacing:1px;color:#8b9599;margin-bottom:3px}
+  .time-box b{font-size:13px;color:#1f2b25;line-height:1.5;font-weight:600}
+  .steps{list-style:none;margin:0;padding:0;counter-reset:st}
+  .steps li{position:relative;padding:0 0 12px 32px;font-size:13px;line-height:1.6;color:#3c474c;counter-increment:st}
+  .steps li:last-child{padding-bottom:0}
+  .steps li::before{
+    content:counter(st);position:absolute;left:0;top:1px;width:19px;height:19px;border-radius:6px;
+    background:var(--accent);color:#fff;font-size:10.5px;font-weight:700;display:grid;place-items:center;
+  }
+  .steps li::after{
+    content:"";position:absolute;left:9px;top:23px;bottom:2px;width:1px;background:#e8ecea;
+  }
+  .steps li:last-child::after{display:none}
+  /* 兼容 */
+  .best-card{
+    border-radius:14px;padding:12px 14px;margin-bottom:14px;
+    background:color-mix(in srgb,var(--accent) 8%,#fff);border:1px solid color-mix(in srgb,var(--accent) 20%,#fff);
+  }
+  .best-label{font-size:10px;letter-spacing:1.4px;color:#8f999d;font-weight:600}
+  .best-main{font-size:15px;font-weight:700;color:#1d2a24;margin-top:4px;display:flex;align-items:baseline;gap:6px}
+  .best-main b{font-size:19px;color:var(--accent);font-variant-numeric:tabular-nums}
+  .best-card p{margin:5px 0 0;font-size:12px;line-height:1.6;color:#6d787d}
+  .compat-row{padding:10px 0;border-bottom:1px dashed #f0f2f1}
+  .compat-row:last-child{border-bottom:0;padding-bottom:0}
+  .cr-head{display:flex;justify-content:space-between;font-size:12.5px;color:#37423c;margin-bottom:6px}
+  .cr-head b{font-variant-numeric:tabular-nums;color:#1c2822}
+  .cr-track{height:6px;border-radius:99px;background:#f0f2f1;overflow:hidden}
+  .cr-track i{display:block;height:100%;border-radius:99px;opacity:.85}
+  .cr-note{margin:6px 0 0;font-size:11.5px;line-height:1.55;color:#8b9498}
+  /* 分享卡 */
+  .share-host{margin-top:2px}
+  .share-canvas{display:block;width:100%;height:auto;border-radius:18px;box-shadow:0 16px 34px -22px rgba(15,40,30,.5),0 0 0 1px rgba(0,0,0,.05)}
+  .actions{display:flex;gap:9px;margin-top:14px;flex-wrap:wrap}
+  .btn{
+    flex:1 1 120px;min-width:110px;padding:12px 14px;border-radius:13px;border:0;cursor:pointer;
+    font-family:inherit;font-size:13.5px;font-weight:600;transition:transform .12s,opacity .2s;
+  }
+  .btn:active{transform:scale(.98)}
+  .btn.primary{background:var(--accent);color:#fff;box-shadow:0 12px 22px -12px var(--accent)}
+  .btn.ghost{background:#fff;color:#2b3732;border:1px solid #e5e8e6}
+  .btn.wide{flex:1 1 100%;margin-top:9px;background:transparent;border:1px dashed #d8dcda;color:#7d8782}
+  .foot-note{text-align:center;font-size:10.5px;color:#a6adaa;margin:18px 0 0;line-height:1.7;letter-spacing:.3px}
+  .toast{
+    position:fixed;left:50%;bottom:44px;transform:translate(-50%,10px);z-index:99;
+    background:rgba(20,28,24,.9);color:#fff;font-size:12.5px;padding:9px 16px;border-radius:99px;
+    opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="phone" id="phone">
+    <div class="statusbar">
+      <span id="clock">21:47</span>
+      <span class="sb-right"><span class="bars">▮▮▮</span><span>5G</span><span>86</span></span>
+    </div>
+    <div class="nav">
+      <div class="nav-back">‹</div>
+      <div class="nav-center">
+        <div class="nav-name">已读不回鉴定机</div>
+        <div class="nav-sub" id="navSub">在线</div>
+      </div>
+      <div class="nav-more">•••</div>
+    </div>
+    <div class="progress"><i id="progressBar"></i></div>
+    <div class="chat" id="chat"></div>
+    <div class="replybar">
+      <div class="options" id="options"></div>
+      <div class="inputbar">
+        <div class="circle">☺</div>
+        <div class="fake">输入消息…</div>
+        <div class="circle plus">＋</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="result" id="result">
+  <div class="result-inner" id="resultInner"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============ 数据：5 种回复人格 ============ */
+  var TYPES = {
+    instant: {
+      icon: '⚡️', name: '秒回型', alias: '24 小时在线客服',
+      tagline: '消息一响，人格上线。',
+      catch: '“在的，你说。”',
+      traits: ['手机长在手上，洗澡也要带进浴室', '看到就回，回复速度稳定在 10 秒内', '聊完会补一个表情包，把话收干净', '未读红点必须清零，否则整晚睡不着'],
+      stats: { delay: '8 秒', unread: '0.3%', signature: '好嘞' },
+      dos: ['直接说事，别铺垫，你完全扛得住信息量', '有事随时找，凌晨两点也可以', '记得也回她一句，她会原地等'],
+      donts: ['发“在吗”然后消失，你会焦虑到失眠', '消息发完又撤回，你会怀疑自己看错', '已读不回，这是你最不能理解的操作'],
+      bestTime: '全天候在线，凌晨 2 点也亮着。',
+      script: ['直接抛出事情，别绕弯子', '顺手把你的想法或方案也说清楚', '最后回一句“好嘞”，她会开心一整天'],
+      c1: '#07C160', c2: '#049B4C', accent: '#07C160', soft: '#E8FAF0'
+    },
+    fish: {
+      icon: '🎣', name: '养鱼型', alias: '消息鱼塘塘主',
+      tagline: '不是不回，是先把消息养一养。',
+      catch: '“哈哈哈哈哈”',
+      traits: ['未读攒到 20 条才统一处理', '手机里同时开着五个对话框', '回复很慢，但一定会在你放弃前出现', '用“哈哈哈哈”应对一切，安全又省电'],
+      stats: { delay: '3 小时 42 分', unread: '46%', signature: '哈哈哈' },
+      dos: ['发点有趣的，你会忍不住冒泡', '一次把话说完，别拆成 20 条', '给她“可以不回”的空间，她反而回得快'],
+      donts: ['连续追问“在吗”“怎么不回”', '把小事说成急事，你会直接沉底', '已读后立刻打电话，会把她吓跑'],
+      bestTime: '晚上 9 点后，鱼塘正式营业。',
+      script: ['先抛一个梗或表情包破冰', '再问一个具体的小问题', '然后等，别催，她一定会来'],
+      c1: '#3B82F6', c2: '#2563EB', accent: '#3B82F6', soft: '#EAF2FF'
+    },
+    battery: {
+      icon: '🪫', name: '电量耗尽型', alias: '社交电量 5% 选手',
+      tagline: '不是不想回，是电量不支持。',
+      catch: '“等我回回血。”',
+      traits: ['回一条消息要缓三天', '能量都留给见面，文字只想省着用', '安静但不冷淡，只是真的没电了', '最怕“在吗”后面跟着一长串语音'],
+      stats: { delay: '9 小时', unread: '58%', signature: '稍等我缓缓' },
+      dos: ['有事直接说重点，别客套', '允许她慢回，别用“在吗”试探', '偶尔发个不用回的表情包，她会松一口气'],
+      donts: ['连发 60 秒语音方阵', '质问“你是不是不想理我”', '在她回血时继续追加新消息'],
+      bestTime: '下午 3 点到 5 点，电量相对满格。',
+      script: ['用一句话把具体的事说清楚', '加一句“不急，你方便再回”', '过两天再轻轻提一次，她会回'],
+      c1: '#F59E0B', c2: '#E28400', accent: '#EFA000', soft: '#FFF6E5'
+    },
+    ritual: {
+      icon: '🕯️', name: '仪式回复型', alias: '郑重回复艺术家',
+      tagline: '每条消息，都值得一次完整的仪式。',
+      catch: '“我想想，再认真回你。”',
+      traits: ['回复前先在心里打三遍草稿', '“哈哈”不算回复，必须凑够一整段', '会分点回复，甚至标上 1、2、3', '忘了回之后，会补一大段小作文'],
+      stats: { delay: '5 小时 20 分', unread: '31%', signature: '稍等，我认真回你' },
+      dos: ['认真提问，她会认真回答', '给她时间，她的回复值得等', '接受一大段回复，那是她的诚意'],
+      donts: ['催她“随便回一句就行”', '在她打草稿时连发追问', '把她的小作文已读不回'],
+      bestTime: '晚上 10 点后，安静时最适合写回复。',
+      script: ['把问题说具体，越具体越好', '告诉她“不急，你慢慢回”', '认真读完她的三点回复，再回一句'],
+      c1: '#8B5CF6', c2: '#6D42E8', accent: '#7C4DF0', soft: '#F3EEFF'
+    },
+    avoid: {
+      icon: '🥲', name: '逃避但愧疚型', alias: '已读即负罪',
+      tagline: '我看到了，我也在，但我就是不敢点开。',
+      catch: '“对不起对不起，我马上就回。”',
+      traits: ['看到消息，心跳先漏一拍', '越重要的消息，拖得越久', '深夜开始愧疚式道歉回复', '回完一条如释重负，然后继续躲下一条'],
+      stats: { delay: '47 小时', unread: '72%', signature: '对不起我刚看到' },
+      dos: ['发消息时加一句“不用急着回”', '一次只问一件事，减轻她的压力', '她终于回了，先说一句“谢谢你回我”'],
+      donts: ['一次发十条，她会直接关机', '用“你怎么又不回”开场', '把她的沉默理解成冷漠'],
+      bestTime: '深夜 11 点，愧疚感会把她推上线。',
+      script: ['轻松开口，别带任何质问', '只问一件小事，越轻越好', '她回了就接住，别追问为什么这么慢'],
+      c1: '#F472B6', c2: '#DB2777', accent: '#E64A87', soft: '#FFEDF4'
+    }
+  };
+  var TYPE_ORDER = ['instant', 'fish', 'battery', 'ritual', 'avoid'];
+
+  /* ============ 数据：题目（tier 1/2/3 对应 6/8/12 题） ============ */
+  var QUESTIONS = [
+    { tier: 1, q: '手机弹出消息提醒，你正在追剧最上头的那一段。你会？', opts: [
+      { t: '暂停，先回一句「稍等，马上来」', s: { instant: 2, ritual: 1 } },
+      { t: '瞄一眼，剧看完再说', s: { fish: 2, avoid: 1 } },
+      { t: '其实已经看到了，但假装没看到', s: { avoid: 2, battery: 1 } },
+      { t: '先记着，等会儿集中统一回', s: { ritual: 2, fish: 1 } }
+    ]},
+    { tier: 1, q: '收到一条需要认真回答的长消息，你的第一反应是？', opts: [
+      { t: '立刻组织语言，分点回', s: { ritual: 3 } },
+      { t: '先甩个表情包占位，正文回头补', s: { fish: 2, instant: 1 } },
+      { t: '先收藏，等我状态好点再回', s: { battery: 3 } },
+      { t: '已读，然后在心里说「待会儿一定回」', s: { avoid: 3 } }
+    ]},
+    { tier: 1, q: '微信的未读小红点，你平时是？', opts: [
+      { t: '永远清零，强迫症不能忍', s: { instant: 3 } },
+      { t: '两位数起步，红点是我的电子勋章', s: { fish: 3 } },
+      { t: '点开了、红点没了、人没回', s: { avoid: 3 } },
+      { t: '只点开重要的，其他随缘', s: { battery: 2, fish: 1 } }
+    ]},
+    { tier: 1, q: '朋友发来一句「在吗？」，你会？', opts: [
+      { t: '「在的，怎么了」秒回', s: { instant: 3 } },
+      { t: '先不回，等他自己说事', s: { fish: 2, ritual: 1 } },
+      { t: '回个「在」，然后人就没了', s: { battery: 2, avoid: 1 } },
+      { t: '「在！你慢慢说，我认真听」', s: { ritual: 3 } }
+    ]},
+    { tier: 1, q: '你回复最慢的时候，通常发生在？', opts: [
+      { t: '忙起来忘了，想起来已经开始愧疚', s: { avoid: 2, battery: 1 } },
+      { t: '周末，社交电量直接见底', s: { battery: 3 } },
+      { t: '我以为我回了，其实根本没回', s: { fish: 2, avoid: 1 } },
+      { t: '几乎不慢，除非手机没电', s: { instant: 3 } }
+    ]},
+    { tier: 1, q: '如果给「回复」加一个仪式，你会选？', opts: [
+      { t: '先回「收到」，再慢慢想', s: { ritual: 2, instant: 1 } },
+      { t: '回完补一句「刚在忙，抱歉」', s: { avoid: 2, ritual: 1 } },
+      { t: '挑个整点回复，显得郑重', s: { ritual: 3 } },
+      { t: '不需要仪式，秒回就是我的礼貌', s: { instant: 3 } }
+    ]},
+    { tier: 2, q: '深夜 1 点，列表里躺着一条三天前的未回消息。你会？', opts: [
+      { t: '立刻长篇道歉 + 认真回复', s: { avoid: 3 } },
+      { t: '回个「抱歉刚看到」，然后继续躺着', s: { battery: 2, avoid: 1 } },
+      { t: '「明天一定」，真的', s: { fish: 2, avoid: 1 } },
+      { t: '我不欠消息，早就回了', s: { instant: 3 } }
+    ]},
+    { tier: 2, q: '群里有人 @ 你，你的处理方式是？', opts: [
+      { t: '秒回「收到」', s: { instant: 3 } },
+      { t: '装没看见，等别人先回', s: { battery: 2, fish: 1 } },
+      { t: '私聊对方，把事情说清楚', s: { ritual: 3 } },
+      { t: '已读，然后祈祷他忘了', s: { avoid: 3 } }
+    ]},
+    { tier: 3, q: '你最常用的回复词是？', opts: [
+      { t: '「好嘞！」', s: { instant: 3 } },
+      { t: '「哈哈哈哈哈哈哈」', s: { fish: 3 } },
+      { t: '「嗯嗯，我想想」', s: { ritual: 2, battery: 1 } },
+      { t: '「对不起，我刚看到」', s: { avoid: 3 } }
+    ]},
+    { tier: 3, q: '你的手机，静音了吗？', opts: [
+      { t: '从不静音，怕错过任何人', s: { instant: 3 } },
+      { t: '常年静音，世界请安静', s: { battery: 2, avoid: 1 } },
+      { t: '消息太多，只能静音自救', s: { fish: 2, battery: 1 } },
+      { t: '静音，但每三分钟看一次', s: { ritual: 2, instant: 1 } }
+    ]},
+    { tier: 3, q: '朋友说「你怎么老不回我」，你的内心 OS 是？', opts: [
+      { t: '「我不是回了吗？」', s: { instant: 3 } },
+      { t: '「我在等一个有仪式感的时机」', s: { ritual: 3 } },
+      { t: '「对不起对不起对不起」', s: { avoid: 3 } },
+      { t: '「消息太多，先泡一会儿」', s: { fish: 3 } }
+    ]},
+    { tier: 3, q: '如果给回复速度打分（10 分最快），你给自己打？', opts: [
+      { t: '10 分，基本瞬时', s: { instant: 3 } },
+      { t: '7 分，看心情和鱼塘水位', s: { fish: 3 } },
+      { t: '3 分，电量优先给自己', s: { battery: 3 } },
+      { t: '5 分，慢工出细活', s: { ritual: 2, battery: 1 } }
+    ]}
+  ];
+
+  /* ============ 数据：社交兼容 ============ */
+  var COMPAT = {
+    'avoid|battery': { pct: 85, note: '都怕打扰别人，在静默里彼此体谅。' },
+    'avoid|fish': { pct: 81, note: '一个不敢回，一个在养鱼，互不催促。' },
+    'avoid|instant': { pct: 52, note: '你越躲，他越追，未读红点成了刑具。' },
+    'avoid|ritual': { pct: 74, note: '一个怕说错，一个怕说浅，互相道歉到天亮。' },
+    'battery|fish': { pct: 88, note: '都慢，谁也别急着回，相处最松弛。' },
+    'battery|instant': { pct: 79, note: '一个过热一个省电，刚好互相充电。' },
+    'battery|ritual': { pct: 77, note: '都是养生局选手，适合有事说事。' },
+    'fish|instant': { pct: 66, note: '一个秒回一个养鱼，需要一点耐心。' },
+    'fish|ritual': { pct: 73, note: '一个囤消息一个写小作文，各玩各的。' },
+    'instant|ritual': { pct: 84, note: '快与郑重互补，安全感直接拉满。' }
+  };
+
+  /* ============ 工具 ============ */
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var chatEl = $('#chat'), optionsEl = $('#options'), navSub = $('#navSub'), progressBar = $('#progressBar');
+  var resultEl = $('#result'), resultInner = $('#resultInner'), toastEl = $('#toast');
+  var sleep = function (ms) { return new Promise(function (r) { setTimeout(r, ms); }); };
+  var rand = function (a, b) { return a + Math.floor(Math.random() * (b - a + 1)); };
+
+  var state = { list: [], idx: 0, scores: emptyScores(), busy: false, result: null, running: false };
+
+  function emptyScores() {
+    return { instant: 0, fish: 0, battery: 0, ritual: 0, avoid: 0 };
+  }
+  function scrollBottom() {
+    chatEl.scrollTop = chatEl.scrollHeight;
+  }
+  function setNavSub(t) { navSub.textContent = t; }
+
+  /* ============ 聊天消息 ============ */
+  function sysMsg(text) {
+    var d = document.createElement('div');
+    d.className = 'sys';
+    d.textContent = text;
+    chatEl.appendChild(d);
+    scrollBottom();
+  }
+  function botMsg(html) {
+    var row = document.createElement('div');
+    row.className = 'row in';
+    row.innerHTML = '<div class="avatar">🤖</div><div class="bubble">' + html + '</div>';
+    chatEl.appendChild(row);
+    scrollBottom();
+    return row;
+  }
+  function userMsg(text, meta) {
+    var row = document.createElement('div');
+    row.className = 'row out';
+    row.innerHTML =
+      '<div class="outwrap">' +
+      '<div class="bubble me">' + text + '</div>' +
+      (meta ? '<div class="meta">' + meta + '</div>' : '') +
+      '</div>';
+    chatEl.appendChild(row);
+    scrollBottom();
+    return row;
+  }
+  function showTyping() {
+    var row = document.createElement('div');
+    row.className = 'row in';
+    row.innerHTML = '<div class="avatar">🤖</div><div class="bubble typing"><i></i><i></i><i></i></div>';
+    chatEl.appendChild(row);
+    scrollBottom();
+    return row;
+  }
+  function renderOptions(list, handler) {
+    optionsEl.innerHTML = '';
+    if (!list || !list.length) return;
+    list.forEach(function (txt, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'opt';
+      b.style.animationDelay = (i * 45) + 'ms';
+      b.innerHTML = '<span class="k">' + 'ABCD'[i] + '</span><span class="t">' + txt + '</span>';
+      b.addEventListener('click', function () { handler(i); });
+      optionsEl.appendChild(b);
+    });
+  }
+
+  /* ============ 流程 ============ */
+  async function boot() {
+    state.busy = true;
+    state.running = true;
+    setNavSub('在线');
+    sysMsg('『已读不回』人格鉴定中心 · 营业中');
+    await sleep(350);
+    botMsg('在吗？别紧张，不是找你借钱 👋');
+    await sleep(600);
+    botMsg('最近有没有那种——<b>看到了，但就是没回</b>的消息？<br>今天做个 3 分钟测试，看看你属于哪种「回复人格」。');
+    await sleep(750);
+    botMsg('共 5 种人格：<br>⚡️ 秒回型 · 🎣 养鱼型 · 🪫 电量耗尽型<br>🕯️ 仪式回复型 · 🥲 逃避但愧疚型');
+    await sleep(750);
+    botMsg('选个模式开始吧，测完送你一份专属《回复说明书》：');
+    state.busy = false;
+    renderOptions(
+      ['快测 · 6 题（约 1 分钟）', '标准 · 8 题（约 2 分钟）', '深度 · 12 题（约 3 分钟）'],
+      function (i) { startQuiz([6, 8, 12][i]); }
+    );
+  }
+
+  async function startQuiz(n) {
+    if (state.busy) return;
+    state.busy = true;
+    optionsEl.querySelectorAll('.opt').forEach(function (b) { b.classList.add('used'); });
+    state.list = QUESTIONS.filter(function (q) { return q.tier <= (n === 6 ? 1 : n === 8 ? 2 : 3); });
+    state.idx = 0;
+    state.scores = emptyScores();
+    progressBar.style.width = '0%';
+    userMsg(n === 6 ? '快测 · 6 题' : n === 8 ? '标准 · 8 题' : '深度 · 12 题', '已读');
+    renderOptions([]);
+    await sleep(450);
+    sysMsg('测试开始 · 每题选最像你的那个就好');
+    await sleep(450);
+    state.busy = false;
+    nextQuestion();
+  }
+
+  async function nextQuestion() {
+    if (state.idx >= state.list.length) { finish(); return; }
+    var q = state.list[state.idx];
+    state.busy = true;
+    setNavSub('对方正在输入…');
+    renderOptions([]);
+    await sleep(320);
+    var t = showTyping();
+    await sleep(rand(500, 900));
+    t.remove();
+    state.busy = false;
+    setNavSub('第 ' + (state.idx + 1) + ' / ' + state.list.length + ' 题');
+    botMsg(q.q);
+    renderOptions(q.opts.map(function (o) { return o.t; }), function (i) { choose(i); });
+  }
+
+  async function choose(i) {
+    if (state.busy) return;
+    state.busy = true;
+    var q = state.list[state.idx];
+    var opt = q.opts[i];
+    Object.keys(opt.s).forEach(function (k) {
+      state.scores[k] = (state.scores[k] || 0) + opt.s[k];
+    });
+    optionsEl.querySelectorAll('.opt').forEach(function (b) { b.classList.add('used'); });
+    userMsg(opt.t, '已读 · ' + rand(1, 9) + ' 秒后回复');
+    state.idx++;
+    progressBar.style.width = Math.round(state.idx / state.list.length * 100) + '%';
+    await sleep(380);
+    renderOptions([]);
+    nextQuestion();
+  }
+
+  async function finish() {
+    state.busy = true;
+    state.running = false;
+    setNavSub('在线');
+    progressBar.style.width = '100%';
+    await sleep(250);
+    var t = showTyping();
+    await sleep(900);
+    t.remove();
+    botMsg('分析完成。你的回复人格已经生成 👇');
+    await sleep(500);
+    sysMsg('正在打开《回复说明书》…');
+    await sleep(650);
+    renderResult();
+    resultEl.scrollTop = 0;
+    resultEl.classList.add('show');
+    document.body.classList.add('result-open');
+    state.busy = false;
+  }
+
+  /* ============ 结果计算 ============ */
+  function compatKey(a, b) {
+    return [a, b].sort().join('|');
+  }
+  function compat(a, b) {
+    return COMPAT[compatKey(a, b)] || { pct: 60, note: '你们的关系，只有你们自己懂。' };
+  }
+
+  function analyze() {
+    var total = TYPE_ORDER.reduce(function (a, k) { return a + state.scores[k]; }, 0) || 1;
+    var rows = TYPE_ORDER.map(function (k) {
+      return { k: k, v: state.scores[k], pct: Math.round(state.scores[k] / total * 100) };
+    }).sort(function (a, b) { return b.v - a.v || TYPE_ORDER.indexOf(a.k) - TYPE_ORDER.indexOf(b.k); });
+    var main = rows[0].k;
+    var second = rows[1].k;
+    var others = TYPE_ORDER.filter(function (k) { return k !== main; })
+      .map(function (k) {
+        var c = compat(main, k);
+        return { k: k, pct: c.pct, note: c.note };
+      })
+      .sort(function (a, b) { return b.pct - a.pct; });
+    return { rows: rows, main: main, second: second, others: others, best: others[0] };
+  }
+
+  /* ============ 结果渲染 ============ */
+  function renderResult() {
+    var res = analyze();
+    state.result = res;
+    var main = res.main, second = res.second, T = TYPES[main], best = res.best;
+
+    resultEl.style.setProperty('--c1', T.c1);
+    resultEl.style.setProperty('--c2', T.c2);
+    resultEl.style.setProperty('--accent', T.accent);
+    resultEl.style.setProperty('--soft', T.soft);
+
+    var hero =
+      '<div class="hero reveal" style="animation-delay:0ms">' +
+        '<span class="hero-eyebrow">你的回复人格</span>' +
+        '<div class="hero-icon">' + T.icon + '</div>' +
+        '<h1 class="hero-name">' + T.name + '</h1>' +
+        '<div class="hero-alias">' + T.alias + '</div>' +
+        '<p class="hero-tag">' + T.tagline + '</p>' +
+        '<div class="hero-quote">' + T.catch + '</div>' +
+        '<div class="hero-stats">' +
+          '<div><b>' + T.stats.delay + '</b><span>平均回复</span></div>' +
+          '<div><b>' + T.stats.unread + '</b><span>已读不回率</span></div>' +
+          '<div><b class="sig">' + T.stats.signature + '</b><span>常用回复</span></div>' +
+        '</div>' +
+        '<div class="hero-sub">副人格 · ' + TYPES[second].name + '　|　共 ' + res.rows.length + ' 维人格测算</div>' +
+      '</div>';
+
+    var bars = res.rows.map(function (r) {
+      var t = TYPES[r.k];
+      return '<div class="bar-row">' +
+        '<div class="bar-head"><span>' + t.icon + ' ' + t.name + '</span><b>' + r.pct + '%</b></div>' +
+        '<div class="bar-track"><i class="fill" data-pct="' + r.pct + '" style="background:linear-gradient(90deg,' + t.c1 + ',' + t.c2 + ')"></i></div>' +
+      '</div>';
+    }).join('');
+
+    var traits = T.traits.map(function (x) { return '<li>' + x + '</li>'; }).join('');
+
+    var dos = T.dos.map(function (x) { return '<li>' + x + '</li>'; }).join('');
+    var donts = T.donts.map(function (x) { return '<li>' + x + '</li>'; }).join('');
+    var steps = T.script.map(function (x) { return '<li>' + x + '</li>'; }).join('');
+
+    var compatRows = res.others.map(function (o, i) {
+      var t = TYPES[o.k];
+      return '<div class="compat-row">' +
+        '<div class="cr-head"><span>' + t.icon + ' ' + t.name + (i === 0 ? ' · 最佳拍档' : '') + '</span><b>' + o.pct + '%</b></div>' +
+        '<div class="cr-track"><i style="width:' + o.pct + '%;background:' + t.c1 + '"></i></div>' +
+        '<p class="cr-note">' + o.note + '</p>' +
+      '</div>';
+    }).join('');
+
+    var sections = [
+      '<div class="section reveal" style="animation-delay:80ms">' +
+        '<div class="sec-title"><i class="dot"></i>五维人格值</div>' +
+        '<p class="sec-desc">不是给你贴标签，是让你看清自己回消息时的那点小心思。</p>' +
+        bars +
+      '</div>',
+
+      '<div class="section reveal" style="animation-delay:140ms">' +
+        '<div class="sec-title"><i class="dot"></i>日常症状自查</div>' +
+        '<ul class="trait-list">' + traits + '</ul>' +
+      '</div>',
+
+      '<div class="section reveal" style="animation-delay:200ms">' +
+        '<div class="sec-title"><i class="dot"></i>回复说明书</div>' +
+        '<p class="sec-desc">把这一页发给 TA，能省掉你们 80% 的“你怎么还不回我”。</p>' +
+        '<div class="manual-block"><h4 class="mh">这样聊，效率最高</h4><ul class="mlist">' + dos + '</ul></div>' +
+        '<div class="manual-block"><h4 class="mh bad">千万别这样</h4><ul class="mlist cross">' + donts + '</ul></div>' +
+        '<div class="time-box"><span>最佳搭话时间</span><b>' + T.bestTime + '</b></div>' +
+        '<div class="manual-block"><h4 class="mh">三步搭话法</h4><ol class="steps">' + steps + '</ol></div>' +
+      '</div>',
+
+      '<div class="section reveal" style="animation-delay:260ms">' +
+        '<div class="sec-title"><i class="dot"></i>社交兼容</div>' +
+        '<p class="sec-desc">五种人格两两配对，看看你和谁能处得长久。</p>' +
+        '<div class="best-card">' +
+          '<div class="best-label">BEST MATCH · 最佳拍档</div>' +
+          '<div class="best-main">' + TYPES[best.k].icon + ' ' + TYPES[best.k].name + '<b>' + best.pct + '%</b></div>' +
+          '<p>' + best.note + '</p>' +
+        '</div>' +
+        compatRows +
+      '</div>',
+
+      '<div class="section reveal" style="animation-delay:320ms">' +
+        '<div class="sec-title"><i class="dot"></i>分享卡</div>' +
+        '<p class="sec-desc">保存下来，发给那个总说你“已读不回”的人。</p>' +
+        '<div class="share-host" id="shareHost"></div>' +
+        '<div class="actions">' +
+          '<button class="btn primary" id="saveShare">保存分享卡</button>' +
+          '<button class="btn ghost" id="copyText">复制文案</button>' +
+        '</div>' +
+        '<button class="btn wide" id="againBtn">再测一次</button>' +
+      '</div>',
+
+      '<p class="foot-note">人格只是参考，不回不代表不在乎。<br>但…还是回一下吧。</p>'
+    ].join('');
+
+    resultInner.innerHTML =
+      '<div class="result-head"><span class="rh-kicker">PERSONA REPORT</span><span class="rh-title">回复说明书 · No.001</span></div>' +
+      hero + sections;
+
+    // 进度条动画
+    setTimeout(function () {
+      resultInner.querySelectorAll('.fill').forEach(function (el) {
+        el.style.width = el.getAttribute('data-pct') + '%';
+      });
+    }, 260);
+
+    // 分享卡
+    drawShare(T, best);
+    $('#saveShare').addEventListener('click', saveShareImage);
+    $('#copyText').addEventListener('click', copySummary);
+    $('#againBtn').addEventListener('click', resetQuiz);
+  }
+
+  /* ============ Canvas 分享卡 ============ */
+  function roundRect(ctx, x, y, w, h, r) {
+    ctx.beginPath();
+    if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return; }
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+  function hexA(hex, a) {
+    var h = hex.replace('#', '');
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    var n = parseInt(h, 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a + ')';
+  }
+  function wrapText(ctx, text, x, y, maxW, lh) {
+    var line = '';
+    for (var i = 0; i < text.length; i++) {
+      var test = line + text[i];
+      if (ctx.measureText(test).width > maxW && line) {
+        ctx.fillText(line, x, y);
+        line = text[i];
+        y += lh;
+      } else {
+        line = test;
+      }
+    }
+    if (line) ctx.fillText(line, x, y);
+    return y;
+  }
+
+  function drawShare(T, best) {
+    var host = $('#shareHost');
+    if (!host) return;
+    host.innerHTML = '';
+    var W = 1080, H = 1440;
+    var cv = document.createElement('canvas');
+    cv.width = W; cv.height = H;
+    cv.className = 'share-canvas';
+    var g = cv.getContext('2d');
+    var FONT = '"PingFang SC","Hiragino Sans GB","Microsoft YaHei","Noto Sans CJK SC",sans-serif';
+
+    // 背景
+    var bg = g.createLinearGradient(0, 0, W, H);
+    bg.addColorStop(0, '#ffffff');
+    bg.addColorStop(1, T.soft);
+    g.fillStyle = bg;
+    g.fillRect(0, 0, W, H);
+
+    g.fillStyle = hexA(T.c1, 0.13);
+    g.beginPath(); g.arc(950, 150, 300, 0, Math.PI * 2); g.fill();
+    g.fillStyle = hexA(T.c2, 0.1);
+    g.beginPath(); g.arc(110, 1330, 280, 0, Math.PI * 2); g.fill();
+
+    // 卡片
+    g.save();
+    g.shadowColor = 'rgba(20,40,30,.16)';
+    g.shadowBlur = 44;
+    g.shadowOffsetY = 18;
+    roundRect(g, 64, 100, 952, 1200, 54);
+    g.fillStyle = '#ffffff';
+    g.fill();
+    g.restore();
+
+    // 顶部标签
+    g.textAlign = 'left';
+    g.fillStyle = '#9aa3a7';
+    g.font = '700 26px ' + FONT;
+    g.fillText('TRAE · 趣味测试', 128, 200);
+
+    g.fillStyle = '#c2c9cc';
+    g.font = '500 24px ' + FONT;
+    g.fillText('你的「已读不回」人格图鉴', 128, 240);
+
+    // 人格名
+    g.fillStyle = '#101815';
+    g.font = '800 104px ' + FONT;
+    g.fillText(T.name, 122, 372);
+
+    // alias 胶囊
+    g.font = '600 31px ' + FONT;
+    var aw = g.measureText(T.alias).width + 58;
+    roundRect(g, 128, 410, aw, 64, 32);
+    g.fillStyle = T.soft;
+    g.fill();
+    g.fillStyle = T.accent;
+    g.fillText(T.alias, 157, 454);
+
+    // tagline
+    g.fillStyle = '#39423f';
+    g.font = '500 35px ' + FONT;
+    wrapText(g, T.tagline, 128, 560, 800, 52);
+
+    // 口头禅
+    g.fillStyle = T.accent;
+    g.font = '600 31px ' + FONT;
+    wrapText(g, T.catch, 128, 690, 800, 48);
+
+    // 分割线
+    g.strokeStyle = '#edf0ef';
+    g.lineWidth = 2;
+    g.beginPath(); g.moveTo(128, 786); g.lineTo(952, 786); g.stroke();
+
+    // 三栏数据
+    var cols = [
+      { v: T.stats.delay, l: '平均回复' },
+      { v: T.stats.unread, l: '已读不回率' },
+      { v: T.stats.signature, l: '常用回复' }
+    ];
+    var xs = [128, 420, 700];
+    cols.forEach(function (c, i) {
+      g.fillStyle = '#121b17';
+      g.font = '700 42px ' + FONT;
+      var v = c.v;
+      if (g.measureText(v).width > 250) { g.font = '700 31px ' + FONT; }
+      g.fillText(v, xs[i], 872);
+      g.fillStyle = '#96a09c';
+      g.font = '500 24px ' + FONT;
+      g.fillText(c.l, xs[i], 912);
+    });
+
+    // 最佳拍档
+    roundRect(g, 128, 960, 824, 150, 30);
+    g.fillStyle = '#f7f9f8';
+    g.fill();
+    g.fillStyle = '#9aa3a7';
+    g.font = '600 24px ' + FONT;
+    g.fillText('最佳拍档', 164, 1016);
+    g.fillStyle = '#15201b';
+    g.font = '700 40px ' + FONT;
+    g.fillText(TYPES[best.k].name, 164, 1072);
+    g.fillStyle = '#96a09c';
+    g.font = '500 23px ' + FONT;
+    g.textAlign = 'right';
+    g.fillText('兼容度', 916, 1018);
+    g.fillStyle = T.accent;
+    g.font = '800 46px ' + FONT;
+    g.fillText(best.pct + '%', 916, 1070);
+    g.textAlign = 'left';
+
+    // 页脚
+    g.fillStyle = '#b7bfbb';
+    g.font = '500 25px ' + FONT;
+    g.textAlign = 'center';
+    g.fillText('来测测你的「已读不回」人格', 540, 1218);
+    g.fillStyle = '#cfd6d2';
+    g.font = '500 21px ' + FONT;
+    g.fillText('READ BUT NO REPLY · PERSONA GUIDE', 540, 1258);
+    g.textAlign = 'left';
+
+    host.appendChild(cv);
+    state.shareCanvas = cv;
+
+    // 点击预览也能保存
+    cv.addEventListener('click', saveShareImage);
+  }
+
+  function saveShareImage() {
+    var cv = state.shareCanvas;
+    if (!cv) return;
+    var name = state.result ? TYPES[state.result.main].name : '人格';
+    cv.toBlob(function (blob) {
+      if (!blob) { toast('保存失败，请长按图片保存'); return; }
+      var a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = '已读不回人格_' + name + '.png';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1200);
+      toast('分享卡已保存');
+    }, 'image/png');
+  }
+
+  function copySummary() {
+    if (!state.result) return;
+    var T = TYPES[state.result.main];
+    var txt = '我的「已读不回」人格是：' + T.name + '（' + T.alias + '）\n' +
+      T.tagline + '\n' +
+      '口头禅：' + T.catch + '\n' +
+      '最佳拍档：' + TYPES[state.result.best.k].name + ' · 兼容度 ' + state.result.best.pct + '%\n' +
+      '—— 来测测你的「已读不回」人格图鉴';
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(txt).then(function () { toast('文案已复制'); }, function () { fallbackCopy(txt); });
+    } else {
+      fallbackCopy(txt);
+    }
+  }
+  function fallbackCopy(txt) {
+    var ta = document.createElement('textarea');
+    ta.value = txt;
+    ta.style.position = 'fixed';
+    ta.style.left = '-9999px';
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand('copy'); toast('文案已复制'); } catch (e) { toast('复制失败，请手动选择'); }
+    ta.remove();
+  }
+  var toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove('show'); }, 1800);
+  }
+
+  /* ============ 重测 ============ */
+  function resetQuiz() {
+    resultEl.classList.remove('show');
+    document.body.classList.remove('result-open');
+    setTimeout(function () {
+      chatEl.innerHTML = '';
+      optionsEl.innerHTML = '';
+      progressBar.style.width = '0%';
+      state.list = [];
+      state.idx = 0;
+      state.scores = emptyScores();
+      state.result = null;
+      state.shareCanvas = null;
+      state.busy = false;
+      resultInner.innerHTML = '';
+      boot();
+    }, 360);
+  }
+
+  /* ============ 启动 ============ */
+  boot();
+})();
+</script>
+</body>
+</html>
